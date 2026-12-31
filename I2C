@@ -6,7 +6,7 @@ sbit SCL = P2^1;
 void delay()
 {
     int i, j;
-    for (i = 0; i < 100; i++)
+    for (i = 0; i < 2; i++)
     {
         for (j = 0; j < 1275; j++);
     }
@@ -31,35 +31,63 @@ void I2C_stop()
     delay();
 }
 
-void I2C_Write(unsigned char datas)
+bit I2C_Write(unsigned char datas)
 {
     unsigned char i;
+    bit ack;
+
     for (i = 0; i < 8; i++)
     {
-        SDA = (datas & (0x80)) ? 1 : 0;
+        SDA = (datas & 0x80) ? 1 : 0;
+
         SCL = 1;
         delay();
         SCL = 0;
+        delay();
         datas = datas << 1;
     }
-    // ACK clock
+
+    // ACK checking
     SDA = 1;
     SCL = 1;
     delay();
+
+    ack = SDA;
+
     SCL = 0;
+    delay();
+
+    return !ack;
 }
 
 void EEPROM_write(unsigned char address, unsigned char datas)
 {
+    bit ack;
+
     I2C_start();
-    I2C_Write(0xA0);
-    I2C_Write(address);
-    I2C_Write(datas);
+    ack = I2C_Write(0xA0);
+    
+    if (ack)
+    {
+        ack = I2C_Write(address);
+    }
+
+    if (ack)
+    {
+        ack = I2C_Write(datas);
+    }
+
     I2C_stop();
+    if (ack)
+    {
+        delay();  // EEPROM write-cycle wait
+    }
 }
 
 void main()
 {
+    SDA = 1;
+    SCL = 1;
     EEPROM_write(0x00, 'A');
     while (1);
 }
