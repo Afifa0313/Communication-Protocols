@@ -1,0 +1,25 @@
+#include <reg51.h>
+
+void UART_INIT()
+{
+	TMOD = 0x20;
+	TH1 = 0xFD;
+	SCON = 0x50;
+	TR1 = 1;
+}
+
+void UART_TX(char datas)
+{
+	SBUF = datas;
+	while(TI==0);
+	TI=0;
+}
+
+void main()
+{
+	UART_INIT();
+	while(1)
+	{
+		UART_TX('A');
+	}
+}
