@@ -1,0 +1,41 @@
+#include <reg51.h>
+
+sbit MOSI = P1^0;
+sbit MISO = P1^1;
+sbit SCLK = P1^2;
+sbit SS = P1^3;
+
+void delay(){
+	int i,j;
+	for(i=0;i<100;i++){
+		for(j=0;j<1275;j++);
+	}
+}
+
+void SPI_INIT()
+{
+	SCLK=0;
+	SS=1;
+}
+void SPI_write(unsigned char datas)
+{
+	int i;
+	SS=0;
+	for(i=7;i<=0;i++)
+	{
+		MOSI=(datas>>i)&1;
+		SCLK=1;
+		delay();
+	}
+	SS=1;
+}
+
+void main()
+{
+	SPI_INIT();
+	while(1)
+	{
+		SPI_write(0x41);
+	}
+}
+	
